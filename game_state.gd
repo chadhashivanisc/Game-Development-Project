@@ -18,8 +18,12 @@ const DEFENSES := [
 	 "icon": "res://assets/structures/rune_mortar/rune_mortar.png"},
 ]
 
+const STARTING_TOWERS := {"tower": 3}
+
 var gold: int = 300
 var selected_key: String = "tower"
+var inventory: Dictionary = {}
+signal inventory_changed(key, amount)
 
 signal gold_changed(new_gold)
 signal selection_changed(key)
@@ -52,3 +56,24 @@ func add_gold(amount: int) -> void:
 func select(key: String) -> void:
 	selected_key = key
 	selection_changed.emit(key)
+	
+
+func _ready() -> void:
+	inventory = STARTING_TOWERS.duplicate()
+	
+
+func count(key: String) -> int:
+	return inventory.get(key, 0)
+
+
+func add_tower(key: String, amount: int = 1) -> void:
+	inventory[key] = count(key) + amount
+	inventory_changed.emit(key, inventory[key])
+
+
+func use_tower(key: String) -> bool:
+	if count(key) <= 0:
+		return false
+	inventory[key] -= 1
+	inventory_changed.emit(key, inventory[key])
+	return true
