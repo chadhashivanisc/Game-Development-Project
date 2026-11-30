@@ -54,7 +54,8 @@ func cell_center(cell: Vector2i) -> Vector2:
 func _process(_delta: float) -> void:
 	var cell := cell_from_position(get_viewport().get_mouse_position())
 
-	if not is_valid_cell(cell) or occupied.has(cell):
+	if not is_valid_cell(cell) or occupied.has(cell) \
+			or GameState.count(GameState.selected_key) <= 0:
 		hover.visible = false
 		return
 
@@ -78,17 +79,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func place_defense(cell: Vector2i) -> void:
-	var d: Dictionary = GameState.info(GameState.selected_key)
+	var key: String = GameState.selected_key
+	var d: Dictionary = GameState.info(key)
 	if d.is_empty():
 		return
 
-	if not GameState.spend(d["cost"]):
-		print("Not enough gold")
+	if GameState.count(key) <= 0:
+		print("No ", d["name"], " left")
 		return
 
 	var scene := load(d["scene"]) as PackedScene
 	if scene == null:
 		return
+
+	GameState.use_tower(key)
 
 	var node := scene.instantiate()
 	add_child(node)

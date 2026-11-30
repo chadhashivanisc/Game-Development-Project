@@ -25,8 +25,6 @@ func _ready() -> void:
 			coin.visible = false
 
 	GameState.selection_changed.connect(_refresh)
-	_refresh(GameState.selected_key)
-	GameState.selection_changed.connect(_refresh)
 	GameState.inventory_changed.connect(func(_k, _a): _refresh(GameState.selected_key))
 	_refresh(GameState.selected_key)
 
