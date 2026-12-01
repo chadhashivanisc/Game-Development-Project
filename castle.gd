@@ -31,6 +31,7 @@ func lose_life() -> void:
 		return
 	lives -= 1
 	lives_changed.emit(lives)
+	Sound.play("base_hit")
 	print("Lives left: ", lives)
 	if lives <= 0:
 		game_over.emit()

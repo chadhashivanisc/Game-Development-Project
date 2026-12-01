@@ -158,6 +158,7 @@ func die() -> void:
 		engaged.release(self)
 
 	GameState.add_gold(gold_reward)
+	Sound.play("enemy_death", -4.0, 0.1)
 
 	if bar:
 		bar.visible = false
