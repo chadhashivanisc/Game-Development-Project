@@ -4,7 +4,7 @@ extends Node2D
 @onready var castle := $castle
 @onready var banner := $UI/WaveBanner
 @onready var start_menu := $StartMenu
-@onready var game_over_label := $UI/GameOver
+@onready var end_screen := $EndScreen
 
 var current_wave: int = 0
 var finished: bool = false
@@ -12,9 +12,16 @@ var finished: bool = false
 
 func _ready() -> void:
 	spawner.wave_cleared.connect(_on_wave_cleared)
-	spawner.all_waves_done.connect(_on_all_done)
 	castle.game_over.connect(_on_game_over)
 	start_menu.started.connect(_begin)
+	end_screen.restart_pressed.connect(_restart.bind(true))
+	end_screen.menu_pressed.connect(_restart.bind(false))
+
+	# "Play again" reloads the scene and jumps straight into wave 1
+	if GameState.skip_menu:
+		GameState.skip_menu = false
+		start_menu.visible = false
+		_begin()
 
 
 func _begin() -> void:
@@ -27,6 +34,7 @@ func _next_wave() -> void:
 		return
 	current_wave += 1
 	banner.flash(current_wave)
+	Sound.play("wave")
 	await get_tree().create_timer(1.6).timeout
 	if finished:
 		return
@@ -36,22 +44,40 @@ func _next_wave() -> void:
 func _on_wave_cleared(wave_number: int) -> void:
 	if finished:
 		return
-	GameState.add_gold(80)
+	# later waves pay more so you can keep up with them
+	GameState.add_gold(60 + 20 * wave_number)
 	print("Wave ", wave_number, " cleared")
 
 	if wave_number >= spawner.waves.size():
+		_win()
 		return
 
 	await get_tree().create_timer(5.0).timeout
 	_next_wave()
 
 
-func _on_all_done() -> void:
+func _win() -> void:
 	finished = true
-	print("YOU WIN")
+	await get_tree().create_timer(1.0).timeout
+	_end_game(true)
 
 
 func _on_game_over() -> void:
+	if finished:
+		return
 	finished = true
-	get_tree().call_group("enemies", "queue_free")
-	game_over_label.visible = true
+	_end_game(false)
+
+
+func _end_game(won: bool) -> void:
+	# freezes enemies, towers and the spawner, only the end screen keeps running
+	get_tree().paused = true
+	Sound.play("victory" if won else "defeat")
+	end_screen.open(won, current_wave, spawner.waves.size(), castle.lives, castle.max_lives)
+
+
+func _restart(skip_menu: bool) -> void:
+	GameState.reset()
+	GameState.skip_menu = skip_menu
+	get_tree().paused = false
+	get_tree().reload_current_scene()
