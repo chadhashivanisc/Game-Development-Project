@@ -15,21 +15,25 @@ var enemy_scenes := {
 }
 
 # Each wave is a list of groups. Groups spawn one after another.
+# Every wave has more enemy health than the one before it.
+# thrall = normal, hound = fast but weak, penitent = slow tank, boss = last wave only
 var waves: Array = [
-	[ {"type": "thrall", "count": 4, "gap": 1.6} ],
+	[ {"type": "thrall", "count": 5, "gap": 1.8} ],
 
-	[ {"type": "thrall", "count": 4, "gap": 1.4},
-	  {"type": "hound",  "count": 3, "gap": 1.2} ],
+	[ {"type": "thrall", "count": 6, "gap": 1.3},
+	  {"type": "hound",  "count": 4, "gap": 0.9} ],
 
-	[ {"type": "hound",    "count": 5, "gap": 1.1},
-	  {"type": "penitent", "count": 2, "gap": 2.0} ],
+	[ {"type": "hound",    "count": 6, "gap": 0.8},
+	  {"type": "thrall",   "count": 6, "gap": 1.1},
+	  {"type": "penitent", "count": 2, "gap": 2.4} ],
 
-	[ {"type": "thrall",   "count": 6, "gap": 1.3},
+	[ {"type": "thrall",   "count": 8, "gap": 0.9},
 	  {"type": "penitent", "count": 4, "gap": 1.8},
-	  {"type": "hound",    "count": 4, "gap": 1.0} ],
+	  {"type": "hound",    "count": 6, "gap": 0.7} ],
 
-	[ {"type": "hound",    "count": 6, "gap": 1.0},
-	  {"type": "penitent", "count": 3, "gap": 1.6},
+	[ {"type": "hound",    "count": 8, "gap": 0.6},
+	  {"type": "penitent", "count": 4, "gap": 1.6},
+	  {"type": "thrall",   "count": 6, "gap": 0.9},
 	  {"type": "boss",     "count": 1, "gap": 2.0} ],
 ]
 

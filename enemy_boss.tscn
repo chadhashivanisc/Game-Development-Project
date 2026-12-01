@@ -5,6 +5,13 @@
 
 [node name="enemy" type="Area2D" unique_id=1109625214 groups=["enemy"]]
 script = ExtResource("1_ka1vu")
-max_health = 160
+speed = 28.0
+max_health = 900
+gold_reward = 200
+bar_width = 110.0
+attack_damage = 35
+attack_rate = 0.6
+reach = 120.0
+flinch_chance = 0.0
 art_scene = ExtResource("2_ka1vu")
 art_scale = 1.5
