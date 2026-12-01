@@ -7,6 +7,12 @@ extends Node2D
 var damage: int = 10
 var target: Node2D = null
 
+# handed over by the tower that fired this
+var slow_factor: float = 1.0
+var slow_time: float = 0.0
+var splash_lane: bool = false
+var lane_tolerance: float = 60.0
+
 
 func _ready() -> void:
 	if art_scene:
@@ -28,8 +34,18 @@ func _process(delta: float) -> void:
 
 
 func hit() -> void:
-	if is_instance_valid(target) and target.has_method("take_damage"):
-		target.take_damage(damage)
+	if is_instance_valid(target):
+		if splash_lane:
+			# everything walking on the same row takes it
+			var row: float = target.global_position.y
+			for e in get_tree().get_nodes_in_group("enemies"):
+				if not is_instance_valid(e):
+					continue
+				var en: Node2D = e
+				if abs(en.global_position.y - row) <= lane_tolerance:
+					_land(en)
+		else:
+			_land(target)
 
 	if impact_scene:
 		var fx := impact_scene.instantiate()
@@ -38,3 +54,10 @@ func hit() -> void:
 		get_tree().create_timer(0.6).timeout.connect(fx.queue_free)
 
 	queue_free()
+
+
+func _land(e: Node) -> void:
+	if e.has_method("take_damage"):
+		e.take_damage(damage)
+	if slow_time > 0.0 and e.has_method("apply_slow"):
+		e.apply_slow(slow_factor, slow_time)

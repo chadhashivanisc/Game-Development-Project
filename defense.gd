@@ -11,13 +11,19 @@ extends Node2D
 @export var max_health: int = 120
 @export var bar_width: float = 50.0
 @export var bar_y: float = -92.0
-@export var turret_offset_deg: float = 0.0
-@export var turret_limit_deg: float = 40.0
-@export var turret_speed: float = 6.0
+
+# A tower only shoots things walking on its own row.
+@export var lane_tolerance: float = 60.0
+
+# frost: 0.5 means the enemy walks at half speed for slow_time seconds
+@export var slow_factor: float = 1.0
+@export var slow_time: float = 0.0
+
+# shrine: hit everything on the row, not just the one in front
+@export var splash_lane: bool = false
 
 var health: int
 var bar: Node2D
-var turret: Node2D
 var attacker: Node = null
 var targets: Array = []
 var cooldown: float = 0.0
@@ -27,17 +33,14 @@ func _ready() -> void:
 	add_to_group("defenses")
 	health = max_health
 
-	var art: Node = null
 	if art_scene:
-		art = art_scene.instantiate()
+		var art: Node = art_scene.instantiate()
 		art.scale = Vector2(art_scale, art_scale)
 		add_child(art)
 
 		var ap := _find_anim_player(art)
 		if ap:
 			ap.stop()
-
-		turret = _find_turret(art)
 
 	var shape := CircleShape2D.new()
 	shape.radius = attack_range
@@ -52,18 +55,6 @@ func _ready() -> void:
 	bar.fill_color = Color(0.35, 0.8, 0.4)
 	add_child(bar)
 	bar.setup(float(max_health), bar_width, bar_y)
-
-
-func _find_turret(node: Node) -> Node2D:
-	if node is Node2D:
-		var n: String = String(node.name)
-		if n.begins_with("Attack") or n == "CannonBarrel":
-			return node
-	for child in node.get_children():
-		var found := _find_turret(child)
-		if found:
-			return found
-	return null
 
 
 func _find_anim_player(node: Node) -> AnimationPlayer:
@@ -108,28 +99,43 @@ func _on_area_exited(area: Area2D) -> void:
 	targets.erase(area)
 
 
+# enemies come from the right, so anything to my left has already
+# walked past me and I must not turn round and shoot at it
+func _is_shootable(t: Node2D) -> bool:
+	if t.global_position.x < global_position.x:
+		return false
+	return abs(t.global_position.y - global_position.y) <= lane_tolerance
+
+
+# among the ones still in front of me, take the nearest to the castle
+func _pick_target() -> Node2D:
+	var best: Node2D = null
+	for t in targets:
+		if not _is_shootable(t):
+			continue
+		if best == null or t.global_position.x < best.global_position.x:
+			best = t
+	return best
+
+
 func _process(delta: float) -> void:
 	targets = targets.filter(func(t): return is_instance_valid(t))
 
-	if turret:
-		var want: float = deg_to_rad(turret_offset_deg)
-		if targets.size() > 0:
-			var t: Node2D = targets[0]
-			want = (t.global_position - global_position).angle() \
-				+ deg_to_rad(turret_offset_deg)
-			var lim := deg_to_rad(turret_limit_deg)
-			want = clamp(want, -lim, lim)
-		turret.rotation = lerp_angle(turret.rotation, want, turret_speed * delta)
-
 	cooldown -= delta
-	if cooldown <= 0.0 and targets.size() > 0:
-		fire(targets[0])
-		cooldown = 1.0 / fire_rate
+	if cooldown > 0.0:
+		return
+
+	var t := _pick_target()
+	if t == null:
+		return
+
+	fire(t)
+	cooldown = 1.0 / fire_rate
 
 
 func fire(t: Node2D) -> void:
 	if projectile_scene == null:
-		t.take_damage(damage)
+		_strike(t)
 		return
 
 	var p := projectile_scene.instantiate()
@@ -137,3 +143,14 @@ func fire(t: Node2D) -> void:
 	p.global_position = global_position + Vector2(30, -10)
 	p.damage = damage
 	p.target = t
+	p.slow_factor = slow_factor
+	p.slow_time = slow_time
+	p.splash_lane = splash_lane
+	p.lane_tolerance = lane_tolerance
+
+
+# used only by towers with no projectile scene
+func _strike(t: Node2D) -> void:
+	t.take_damage(damage)
+	if slow_time > 0.0 and t.has_method("apply_slow"):
+		t.apply_slow(slow_factor, slow_time)

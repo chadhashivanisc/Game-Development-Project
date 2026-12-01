@@ -8,3 +8,4 @@ script = ExtResource("1_ka1vu")
 max_health = 160
 art_scene = ExtResource("2_ka1vu")
 art_scale = 1.5
+armour = 14

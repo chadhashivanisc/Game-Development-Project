@@ -8,3 +8,4 @@ script = ExtResource("1_pitur")
 max_health = 200
 art_scene = ExtResource("2_pitur")
 art_scale = 1.0
+armour = 10

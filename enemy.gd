@@ -14,6 +14,13 @@ extends Area2D
 @export var reach: float = 95.0
 @export var flinch_chance: float = 0.5
 
+# a wraith drifts straight past the towers instead of stopping to fight
+@export var ignores_defenses: bool = false
+
+# flat damage soaked up by plate. a brazier hitting for 10 against
+# armour 10 does almost nothing, a mortar hitting for 45 still hurts
+@export var armour: int = 0
+
 var health: int
 var bar: Node2D
 var spr: AnimatedSprite2D
@@ -23,6 +30,9 @@ var attack_anim: String = "attack"
 var dying: bool = false
 var busy: bool = false
 var engaged: Node = null
+
+var slow_factor: float = 1.0
+var slow_left: float = 0.0
 
 
 func _ready() -> void:
@@ -63,12 +73,30 @@ func _play(anim: String) -> void:
 		spr.play(anim)
 
 
+# called by a frost hit. the strongest slow in effect wins
+func apply_slow(factor: float, seconds: float) -> void:
+	if dying:
+		return
+	if factor < slow_factor or slow_left <= 0.0:
+		slow_factor = factor
+	slow_left = max(slow_left, seconds)
+
+
 func _process(delta: float) -> void:
+	if slow_left > 0.0:
+		slow_left -= delta
+		if slow_left <= 0.0:
+			slow_factor = 1.0
+
 	if dying or busy:
 		current_speed = 0.0
 		return
 
 	z_index = 10
+
+	# frozen things look frozen
+	if spr:
+		spr.modulate = Color(0.6, 0.85, 1.25) if slow_left > 0.0 else Color(1, 1, 1)
 
 	if engaged and is_instance_valid(engaged):
 		current_speed = 0.0
@@ -80,23 +108,24 @@ func _process(delta: float) -> void:
 		return
 	engaged = null
 
-	for d in get_tree().get_nodes_in_group("defenses"):
-		if not is_instance_valid(d):
-			continue
-		var dn: Node2D = d
-		if abs(dn.global_position.y - global_position.y) > 60.0:
-			continue
-		var gap: float = global_position.x - dn.global_position.x
-		if gap <= 0.0 or gap >= reach:
-			continue
-		if dn.has_method("is_free") and not dn.is_free(self):
-			continue
-		engaged = dn
-		dn.claim(self)
-		_lunge()
-		return
+	if not ignores_defenses:
+		for d in get_tree().get_nodes_in_group("defenses"):
+			if not is_instance_valid(d):
+				continue
+			var dn: Node2D = d
+			if abs(dn.global_position.y - global_position.y) > 60.0:
+				continue
+			var gap: float = global_position.x - dn.global_position.x
+			if gap <= 0.0 or gap >= reach:
+				continue
+			if dn.has_method("is_free") and not dn.is_free(self):
+				continue
+			engaged = dn
+			dn.claim(self)
+			_lunge()
+			return
 
-	var limit: float = speed
+	var limit: float = speed * slow_factor
 	for other in get_tree().get_nodes_in_group("enemies"):
 		if other == self or not is_instance_valid(other):
 			continue
@@ -108,7 +137,10 @@ func _process(delta: float) -> void:
 			continue
 		var ahead: float = global_position.x - o.global_position.x
 		if ahead > 0.0 and ahead < min_gap:
-			limit = min(limit, their_speed)
+			# the closer I am to its back, the harder I brake,
+			# so a gap that starts too small opens up instead of staying shut
+			var ease: float = clamp(ahead / min_gap, 0.0, 1.0)
+			limit = min(limit, their_speed * ease)
 
 	current_speed = limit
 	_play("run")
@@ -139,7 +171,11 @@ func _flinch() -> void:
 func take_damage(amount: int) -> void:
 	if dying:
 		return
-	health -= amount
+
+	# armour soaks a flat amount, but a hit always does at least 1
+	var real: int = max(1, amount - armour)
+
+	health -= real
 	if bar:
 		bar.set_value(float(health))
 	if health <= 0:

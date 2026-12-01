@@ -7,11 +7,12 @@
 [node name="frost_tower" type="Node2D" unique_id=1926975032]
 script = ExtResource("1_fh8mu")
 cost = 200
-damage = 8
+damage = 6
 fire_rate = 1.2
 attack_range = 260.0
 art_scene = ExtResource("2_fh8mu")
 art_scale = 1.0
 projectile_scene = ExtResource("3_nfo3q")
+slow_factor = 0.45
 
 [node name="RangeArea" type="Area2D" parent="." unique_id=1831444832]
