@@ -22,6 +22,7 @@ const STARTING_TOWERS := {"tower": 3}
 
 var gold: int = 300
 var selected_key: String = "tower"
+var dragging: bool = false
 var inventory: Dictionary = {}
 signal inventory_changed(key, amount)
 

@@ -7,6 +7,7 @@ const COLS := 6
 
 var occupied: Dictionary = {}
 var hover: Polygon2D
+var ghost: Sprite2D
 
 
 func _ready() -> void:
@@ -15,8 +16,23 @@ func _ready() -> void:
 	hover.color = Color(1, 0.85, 0.4, 0.25)
 	hover.visible = false
 	add_child(hover)
+	
+	ghost = Sprite2D.new()
+	ghost.modulate = Color(1, 1, 1, 0.6)
+	ghost.scale = Vector2(0.6, 0.6)
+	ghost.z_index = 10
+	ghost.visible = false
+	add_child(ghost)
+
+	GameState.selection_changed.connect(_on_selection_changed)
+	_on_selection_changed(GameState.selected_key)
 
 
+func _on_selection_changed(key: String) -> void:
+	var d: Dictionary = GameState.info(key)
+	if not d.is_empty():
+		ghost.texture = load(d["icon"])
+		
 func row_left(row: int) -> float:
 	return CENTRE_X - 3.0 * ROW_W[row]
 
@@ -53,7 +69,11 @@ func cell_center(cell: Vector2i) -> Vector2:
 
 func _process(_delta: float) -> void:
 	var cell := cell_from_position(get_viewport().get_mouse_position())
-
+	
+	ghost.visible = GameState.dragging
+	if GameState.dragging:
+		ghost.global_position = get_viewport().get_mouse_position()
+		
 	if not is_valid_cell(cell) or occupied.has(cell) \
 			or GameState.count(GameState.selected_key) <= 0:
 		hover.visible = false
@@ -77,6 +97,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		place_defense(cell)
 
+func _input(event: InputEvent) -> void:
+	if not GameState.dragging:
+		return
+
+	if event is InputEventMouseButton and not event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		GameState.dragging = false
+		var cell := cell_from_position(event.position)
+		if is_valid_cell(cell) and not occupied.has(cell):
+			place_defense(cell)
 
 func place_defense(cell: Vector2i) -> void:
 	var key: String = GameState.selected_key

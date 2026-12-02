@@ -15,6 +15,10 @@ func _ready() -> void:
 				buttons[d["key"]] = child
 				var k: String = d["key"]
 				child.pressed.connect(func(): GameState.select(k))
+				child.button_down.connect(func():
+					GameState.select(k)
+					GameState.dragging = true
+				)
 				break
 		var label := slot.get_node_or_null("CostMargin/CostRow/CostLabel") as Label
 		if label:
