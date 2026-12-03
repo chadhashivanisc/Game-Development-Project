@@ -4,6 +4,7 @@ extends Node2D
 @onready var castle := $castle
 @onready var banner := $UI/WaveBanner
 @onready var start_menu := $StartMenu
+@onready var shop := $ShopCanvas
 
 var current_wave: int = 0
 var finished: bool = false
@@ -14,8 +15,7 @@ func _ready() -> void:
 	spawner.all_waves_done.connect(_on_all_done)
 	castle.game_over.connect(_on_game_over)
 	start_menu.started.connect(_begin)
-	$ShopCanvas.open()
-	$ShopCanvas.closed.connect(func(): print("Shop closed"))
+
 
 
 func _begin() -> void:
@@ -41,11 +41,16 @@ func _on_wave_cleared(wave_number: int) -> void:
 	print("Wave ", wave_number, " cleared")
 
 	if wave_number >= spawner.waves.size():
+		_on_all_done()
 		return
 
-	await get_tree().create_timer(5.0).timeout
-	_next_wave()
+	await get_tree().create_timer(1.0).timeout
+	if finished:
+		return
 
+	shop.open()
+	await shop.closed
+	_next_wave()
 
 func _on_all_done() -> void:
 	finished = true
