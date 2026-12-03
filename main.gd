@@ -14,6 +14,8 @@ func _ready() -> void:
 	spawner.all_waves_done.connect(_on_all_done)
 	castle.game_over.connect(_on_game_over)
 	start_menu.started.connect(_begin)
+	$ShopCanvas.open()
+	$ShopCanvas.closed.connect(func(): print("Shop closed"))
 
 
 func _begin() -> void:

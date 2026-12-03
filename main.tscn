@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://4rqmnstk0gs1" path="res://assets/structures/soul_lantern_shrine/soul_lantern_shrine.png" id="19_lswn8"]
 [ext_resource type="Texture2D" uid="uid://pg5ed4htcv38" path="res://assets/icon_heart.png" id="21_0odxb"]
 [ext_resource type="Script" uid="uid://dgwo1b605de8q" path="res://wave_banner.gd" id="22_lswn8"]
+[ext_resource type="PackedScene" uid="uid://bvdchtfnqtdxc" path="res://shop.tscn" id="27_a6jrf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryguw"]
 bg_color = Color(0.078431375, 0.101960786, 0.16862746, 0.92156863)
@@ -534,3 +535,5 @@ theme_override_styles/hover = ExtResource("17_cegan")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_o6tu0")
 theme_override_styles/focus = SubResource("StyleBoxFlat_5j85g")
 text = "Return"
+
+[node name="ShopCanvas" parent="." unique_id=1522894193 instance=ExtResource("27_a6jrf")]
