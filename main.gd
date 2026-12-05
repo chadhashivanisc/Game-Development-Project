@@ -23,10 +23,13 @@ func _ready() -> void:
 		GameState.skip_menu = false
 		start_menu.visible = false
 		_begin()
+	else:
+		Music.play_menu()
 
 
 func _begin() -> void:
 	Pause.set_available(true)
+	Music.play_battle(1)
 	await get_tree().create_timer(0.6, false).timeout
 	_next_wave()
 
@@ -35,6 +38,7 @@ func _next_wave() -> void:
 	if finished:
 		return
 	current_wave += 1
+	Music.play_battle(current_wave)
 	banner.flash(current_wave)
 	Sound.play("wave")
 	await get_tree().create_timer(1.6, false).timeout
@@ -75,6 +79,7 @@ func _end_game(won: bool) -> void:
 	# freezes enemies, towers and the spawner, only the end screen keeps running
 	Pause.set_available(false)
 	get_tree().paused = true
+	Music.fade_out()
 	Sound.play("victory" if won else "defeat")
 	end_screen.open(won, current_wave, spawner.waves.size(), castle.lives, castle.max_lives)
 

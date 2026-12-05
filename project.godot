@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameState="*uid://bjb6vmm80aifo"
 Sound="*uid://dcvqx5m21nhb0"
+Music="*res://music_manager.gd"
 Pause="*uid://cy3ny56jtnuey"
 
 [display]
