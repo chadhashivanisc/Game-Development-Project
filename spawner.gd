@@ -10,32 +10,40 @@ signal all_waves_done
 var enemy_scenes := {
 	"thrall": preload("res://enemy.tscn"),
 	"hound": preload("res://enemy_hound.tscn"),
+	"crawler": preload("res://enemy_crawler.tscn"),
 	"penitent": preload("res://enemy_penitent.tscn"),
+	"wraith": preload("res://enemy_wraith.tscn"),
 	"boss": preload("res://enemy_boss.tscn"),
 }
 
-# Each wave is a list of groups. Groups spawn one after another.
-# Every wave has more enemy health than the one before it.
-# thrall = normal, hound = fast but weak, penitent = slow tank, boss = last wave only
+# One new enemy type joins every wave.
+# wave 1 thrall, 2 hound, 3 crawler, 4 penitent, 5 wraith and the boss.
 var waves: Array = [
-	[ {"type": "thrall", "count": 5, "gap": 1.8} ],
+	[ {"type": "thrall", "count": 2, "gap": 2.2} ],
 
-	[ {"type": "thrall", "count": 6, "gap": 1.3},
-	  {"type": "hound",  "count": 4, "gap": 0.9} ],
+	[ {"type": "thrall", "count": 3, "gap": 1.8},
+	  {"type": "hound",  "count": 3, "gap": 1.5} ],
 
-	[ {"type": "hound",    "count": 6, "gap": 0.8},
-	  {"type": "thrall",   "count": 6, "gap": 1.1},
-	  {"type": "penitent", "count": 2, "gap": 2.4} ],
+	[ {"type": "thrall",  "count": 3, "gap": 1.6},
+	  {"type": "hound",   "count": 4, "gap": 1.3},
+	  {"type": "crawler", "count": 4, "gap": 1.4} ],
 
-	[ {"type": "thrall",   "count": 8, "gap": 0.9},
-	  {"type": "penitent", "count": 4, "gap": 1.8},
-	  {"type": "hound",    "count": 6, "gap": 0.7} ],
+	[ {"type": "hound",    "count": 5, "gap": 1.2},
+	  {"type": "crawler",  "count": 5, "gap": 1.2},
+	  {"type": "penitent", "count": 4, "gap": 1.9} ],
 
-	[ {"type": "hound",    "count": 8, "gap": 0.6},
-	  {"type": "penitent", "count": 4, "gap": 1.6},
-	  {"type": "thrall",   "count": 6, "gap": 0.9},
+	[ {"type": "thrall",   "count": 5, "gap": 1.1},
+	  {"type": "crawler",  "count": 6, "gap": 1.0},
+	  {"type": "hound",    "count": 6, "gap": 1.0},
+	  {"type": "wraith",   "count": 4, "gap": 1.4},
+	  {"type": "penitent", "count": 5, "gap": 1.5},
 	  {"type": "boss",     "count": 1, "gap": 2.0} ],
 ]
+
+# How much tougher the same enemy is in each wave.
+# wave 1 is the plain stats, wave 5 is more than twice as hard to kill.
+var health_scale: Array[float] = [1.0, 1.25, 1.6, 2.1, 2.9]
+var damage_scale: Array[float] = [1.0, 1.1, 1.3, 1.6, 2.0]
 
 var current_wave: int = -1
 var queue: Array = []          # flattened list of scenes still to spawn
@@ -43,6 +51,7 @@ var gaps: Array = []           # matching delay before each one
 var spawning: bool = false
 var wave_active: bool = false
 var spawn_timer: float = 0.0
+var last_lane: int = -1
 
 
 func start_wave() -> void:
@@ -70,7 +79,8 @@ func start_wave() -> void:
 	wave_active = true
 
 	wave_started.emit(current_wave + 1)
-	print("--- WAVE ", current_wave + 1, " START (", queue.size(), " enemies) ---")
+	print("--- WAVE ", current_wave + 1, " START (", queue.size(), " enemies, health x",
+		health_scale[current_wave], ") ---")
 
 
 func _process(delta: float) -> void:
@@ -84,9 +94,6 @@ func _process(delta: float) -> void:
 			wave_active = false
 			wave_cleared.emit(current_wave + 1)
 			print("--- WAVE ", current_wave + 1, " CLEARED ---")
-
-
-var last_lane: int = -1
 
 
 func spawn_next() -> void:
@@ -104,6 +111,15 @@ func spawn_next() -> void:
 	last_lane = lane
 
 	var e := scene.instantiate()
+
+	# Scale regular enemies before _ready. The boss is already tuned for the final wave.
+	if scene != enemy_scenes["boss"]:
+		var hs: float = health_scale[min(current_wave, health_scale.size() - 1)]
+		var ds: float = damage_scale[min(current_wave, damage_scale.size() - 1)]
+		e.max_health = int(round(float(e.max_health) * hs))
+		e.attack_damage = int(round(float(e.attack_damage) * ds))
+		e.gold_reward = int(round(float(e.gold_reward) * (1.0 + 0.15 * current_wave)))
+
 	get_parent().add_child(e)
 	e.global_position = Vector2(
 		 spawn_x + randf_range(0.0, 140.0),
