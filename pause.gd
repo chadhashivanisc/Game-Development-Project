@@ -4,16 +4,27 @@ var dim: ColorRect
 var panel: PanelContainer
 var pause_button: Button
 var paused: bool = false
+var _available := false
 
 
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
-	dim.visible = false
+	set_available(false)
+
+
+func set_available(available: bool) -> void:
+	_available = available
+	if not _available and paused:
+		paused = false
+		get_tree().paused = false
+	_update_visibility()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _available:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE or event.keycode == KEY_P:
 			_toggle()
@@ -21,14 +32,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle() -> void:
+	if not _available or (not paused and get_tree().paused):
+		return
 	paused = not paused
 	get_tree().paused = paused
-	dim.visible = paused
-	pause_button.visible = not paused
+	_update_visibility()
+
+
+func _update_visibility() -> void:
+	dim.visible = _available and paused
+	pause_button.visible = _available and not paused
 
 
 func _build() -> void:
-	# always visible corner button so the player knows pause exists
 	pause_button = Button.new()
 	pause_button.text = "II"
 	pause_button.tooltip_text = "Pause  (Esc)"

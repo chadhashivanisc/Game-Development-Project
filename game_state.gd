@@ -32,6 +32,18 @@ func info(key: String) -> Dictionary:
 	return {}
 
 
+# used when the game restarts, this node is not reloaded with the scene
+@onready var start_gold: int = gold
+var skip_menu: bool = false
+
+
+func reset() -> void:
+	gold = start_gold
+	selected_key = "tower"
+	gold_changed.emit(gold)
+	selection_changed.emit(selected_key)
+
+
 func can_afford(cost: int) -> bool:
 	return gold >= cost
 
