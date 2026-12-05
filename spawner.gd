@@ -112,13 +112,13 @@ func spawn_next() -> void:
 
 	var e := scene.instantiate()
 
-	# harder every wave. this has to happen before add_child,
-	# because the enemy reads max_health in its own _ready
-	var hs: float = health_scale[min(current_wave, health_scale.size() - 1)]
-	var ds: float = damage_scale[min(current_wave, damage_scale.size() - 1)]
-	e.max_health = int(round(float(e.max_health) * hs))
-	e.attack_damage = int(round(float(e.attack_damage) * ds))
-	e.gold_reward = int(round(float(e.gold_reward) * (1.0 + 0.15 * current_wave)))
+	# Scale regular enemies before _ready. The boss is already tuned for the final wave.
+	if scene != enemy_scenes["boss"]:
+		var hs: float = health_scale[min(current_wave, health_scale.size() - 1)]
+		var ds: float = damage_scale[min(current_wave, damage_scale.size() - 1)]
+		e.max_health = int(round(float(e.max_health) * hs))
+		e.attack_damage = int(round(float(e.attack_damage) * ds))
+		e.gold_reward = int(round(float(e.gold_reward) * (1.0 + 0.15 * current_wave)))
 
 	get_parent().add_child(e)
 	e.global_position = Vector2(
