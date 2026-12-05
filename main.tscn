@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" uid="uid://4rqmnstk0gs1" path="res://assets/structures/soul_lantern_shrine/soul_lantern_shrine.png" id="19_lswn8"]
 [ext_resource type="Texture2D" uid="uid://pg5ed4htcv38" path="res://assets/icon_heart.png" id="21_0odxb"]
 [ext_resource type="Script" uid="uid://dgwo1b605de8q" path="res://wave_banner.gd" id="22_lswn8"]
+[ext_resource type="PackedScene" uid="uid://bvdchtfnqtdxc" path="res://shop.tscn" id="27_a6jrf"]
+[ext_resource type="Script" uid="uid://dowr6sn088pcn" path="res://assets/environment/rebuild/night_stage.gd" id="2_night_stage"]
 [ext_resource type="PackedScene" uid="uid://bw0uadi1m0doe" path="res://end_screen.tscn" id="23_endsc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryguw"]
@@ -507,4 +509,5 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_o6tu0")
 theme_override_styles/focus = SubResource("StyleBoxFlat_5j85g")
 text = "Return"
 
+[node name="ShopCanvas" parent="." unique_id=1522894193 instance=ExtResource("27_a6jrf")]
 [node name="EndScreen" parent="." instance=ExtResource("23_endsc")]

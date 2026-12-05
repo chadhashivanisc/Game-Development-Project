@@ -4,6 +4,8 @@ extends Node2D
 @onready var castle := $castle
 @onready var banner := $UI/WaveBanner
 @onready var start_menu := $StartMenu
+@onready var shop := $ShopCanvas
+@onready var game_over_label := $UI/GameOver
 @onready var end_screen := $EndScreen
 
 var current_wave: int = 0
@@ -25,6 +27,7 @@ func _ready() -> void:
 		_begin()
 	else:
 		Music.play_menu()
+
 
 
 func _begin() -> void:
@@ -61,6 +64,9 @@ func _on_wave_cleared(wave_number: int) -> void:
 	await get_tree().create_timer(5.0, false).timeout
 	_next_wave()
 
+	shop.open()
+	await shop.closed
+	_next_wave()
 
 func _win() -> void:
 	finished = true
