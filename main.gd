@@ -61,9 +61,6 @@ func _on_wave_cleared(wave_number: int) -> void:
 		_win()
 		return
 
-	await get_tree().create_timer(5.0, false).timeout
-	_next_wave()
-
 	shop.open()
 	await shop.closed
 	_next_wave()

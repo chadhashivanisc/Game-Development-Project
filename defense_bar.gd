@@ -4,6 +4,7 @@ var buttons := {}
 
 var count_labels := {}
 
+var trash_button: Button
 
 func _ready() -> void:
 	for d in GameState.DEFENSES:
@@ -27,10 +28,14 @@ func _ready() -> void:
 		var coin := slot.get_node_or_null("CostMargin/CostRow/CoinIcon")
 		if coin:
 			coin.visible = false
-
+	trash_button = get_node_or_null("RemoveArea/RemoveButton") as Button
+	if trash_button:
+		trash_button.pressed.connect(func(): GameState.set_removing(not GameState.removing))
 	GameState.selection_changed.connect(_refresh)
 	GameState.inventory_changed.connect(func(_k, _a): _refresh(GameState.selected_key))
+	GameState.remove_mode_changed.connect(func(_on): _refresh(GameState.selected_key))
 	_refresh(GameState.selected_key)
+	
 
 
 func _slot_name(key: String) -> String:
@@ -54,7 +59,9 @@ func _refresh(_key: String) -> void:
 
 		if amount <= 0:
 			buttons[k].modulate = Color(0.5, 0.5, 0.5, 0.7)
-		elif k == GameState.selected_key:
+		elif k == GameState.selected_key and not GameState.removing:
 			buttons[k].modulate = Color(1.4, 1.4, 1.4)
 		else:
 			buttons[k].modulate = Color(0.85, 0.85, 0.9)
+		if trash_button:
+			trash_button.modulate = Color(1.6, 0.5, 0.5) if GameState.removing else Color(0.85, 0.85, 0.9)

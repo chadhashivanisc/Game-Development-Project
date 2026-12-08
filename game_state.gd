@@ -23,11 +23,13 @@ const STARTING_TOWERS := {"tower": 3}
 var gold: int = 300
 var selected_key: String = "tower"
 var dragging: bool = false
+var removing: bool = false
 var inventory: Dictionary = {}
 signal inventory_changed(key, amount)
 
 signal gold_changed(new_gold)
 signal selection_changed(key)
+signal remove_mode_changed(on)
 
 
 func info(key: String) -> Dictionary:
@@ -43,10 +45,13 @@ var skip_menu: bool = false
 
 
 func reset() -> void:
+	set_removing(false)
 	gold = start_gold
 	selected_key = "tower"
 	gold_changed.emit(gold)
 	selection_changed.emit(selected_key)
+	inventory = STARTING_TOWERS.duplicate()
+	dragging = false
 
 
 func can_afford(cost: int) -> bool:
@@ -67,8 +72,15 @@ func add_gold(amount: int) -> void:
 
 
 func select(key: String) -> void:
+	set_removing(false)
 	selected_key = key
 	selection_changed.emit(key)
+	
+func set_removing(on: bool) -> void:
+	if removing == on:
+		return
+	removing = on
+	remove_mode_changed.emit(on)
 	
 
 func _ready() -> void:

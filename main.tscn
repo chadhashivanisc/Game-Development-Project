@@ -20,9 +20,8 @@
 [ext_resource type="Texture2D" uid="uid://4rqmnstk0gs1" path="res://assets/structures/soul_lantern_shrine/soul_lantern_shrine.png" id="19_lswn8"]
 [ext_resource type="Texture2D" uid="uid://pg5ed4htcv38" path="res://assets/icon_heart.png" id="21_0odxb"]
 [ext_resource type="Script" uid="uid://dgwo1b605de8q" path="res://wave_banner.gd" id="22_lswn8"]
-[ext_resource type="PackedScene" uid="uid://bvdchtfnqtdxc" path="res://shop.tscn" id="27_a6jrf"]
-[ext_resource type="Script" uid="uid://dowr6sn088pcn" path="res://assets/environment/rebuild/night_stage.gd" id="2_night_stage"]
 [ext_resource type="PackedScene" uid="uid://bw0uadi1m0doe" path="res://end_screen.tscn" id="23_endsc"]
+[ext_resource type="PackedScene" uid="uid://bvdchtfnqtdxc" path="res://shop.tscn" id="27_a6jrf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryguw"]
 bg_color = Color(0.078431375, 0.101960786, 0.16862746, 0.92156863)
@@ -294,6 +293,14 @@ theme_override_font_sizes/font_size = 26
 text = "250"
 horizontal_alignment = 1
 
+[node name="RemoveArea" type="VBoxContainer" parent="UI/BarPanel/BarMargin/Bottom Bar" unique_id=1793607696]
+layout_mode = 2
+
+[node name="RemoveButton" type="Button" parent="UI/BarPanel/BarMargin/Bottom Bar/RemoveArea" unique_id=483120801]
+custom_minimum_size = Vector2(160, 150)
+layout_mode = 2
+text = "TRASH"
+
 [node name="TopBar" type="HBoxContainer" parent="UI" unique_id=1010992875]
 offset_left = 40.0
 offset_top = 24.0
@@ -510,4 +517,5 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_5j85g")
 text = "Return"
 
 [node name="ShopCanvas" parent="." unique_id=1522894193 instance=ExtResource("27_a6jrf")]
-[node name="EndScreen" parent="." instance=ExtResource("23_endsc")]
+
+[node name="EndScreen" parent="." unique_id=2004793276 instance=ExtResource("23_endsc")]
