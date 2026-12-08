@@ -27,6 +27,7 @@ func open() -> void:
 	_roll_offers()
 	_refresh()
 	visible = true
+	GameState.set_removing(false)
 
 
 # Function called when the shop is closed
