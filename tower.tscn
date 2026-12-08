@@ -6,7 +6,7 @@
 
 [node name="tower" type="Node2D" unique_id=1926975032]
 script = ExtResource("1_k1sas")
-attack_range = 220.0
+attack_range = 450.0
 art_scene = ExtResource("2_stebd")
 art_scale = 1.0
 projectile_scene = ExtResource("3_stebd")

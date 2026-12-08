@@ -5,7 +5,6 @@ extends Node2D
 @onready var banner := $UI/WaveBanner
 @onready var start_menu := $StartMenu
 @onready var shop := $ShopCanvas
-@onready var game_over_label := $UI/GameOver
 @onready var end_screen := $EndScreen
 
 var current_wave: int = 0
@@ -19,6 +18,8 @@ func _ready() -> void:
 	start_menu.started.connect(_begin)
 	end_screen.restart_pressed.connect(_restart.bind(true))
 	end_screen.menu_pressed.connect(_restart.bind(false))
+	Pause.restart_pressed.connect(_restart.bind(true))
+	Pause.menu_pressed.connect(_restart.bind(false))
 
 	# "Play again" reloads the scene and jumps straight into wave 1
 	if GameState.skip_menu:
