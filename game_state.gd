@@ -47,6 +47,8 @@ func reset() -> void:
 	selected_key = "tower"
 	gold_changed.emit(gold)
 	selection_changed.emit(selected_key)
+	inventory = STARTING_TOWERS.duplicate()
+	dragging = false
 
 
 func can_afford(cost: int) -> bool:
