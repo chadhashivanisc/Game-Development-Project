@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+signal restart_pressed
+signal menu_pressed
+
 var dim: ColorRect
 var panel: PanelContainer
 var pause_button: Button
@@ -37,6 +40,17 @@ func _toggle() -> void:
 	paused = not paused
 	get_tree().paused = paused
 	_update_visibility()
+
+
+# main.gd listens to these and reloads the scene
+func _on_restart() -> void:
+	set_available(false)
+	restart_pressed.emit()
+
+
+func _on_menu() -> void:
+	set_available(false)
+	menu_pressed.emit()
 
 
 func _update_visibility() -> void:
@@ -80,9 +94,9 @@ func _build() -> void:
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -220
-	panel.offset_top = -120
+	panel.offset_top = -200
 	panel.offset_right = 220
-	panel.offset_bottom = 120
+	panel.offset_bottom = 200
 	panel.add_theme_stylebox_override("panel",
 		_box(Color(0.055, 0.065, 0.11, 0.98), Color(0.62, 0.48, 0.22), 4, 14))
 
@@ -105,8 +119,26 @@ func _build() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hint)
 
+	var buttons := VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 14)
+	v.add_child(buttons)
+
+	var resume := _menu_button("Resume")
+	resume.pressed.connect(_toggle)
+	buttons.add_child(resume)
+
+	var restart := _menu_button("Restart")
+	restart.pressed.connect(_on_restart)
+	buttons.add_child(restart)
+
+	var menu := _menu_button("Main Menu")
+	menu.pressed.connect(_on_menu)
+	buttons.add_child(menu)
+
+
+func _menu_button(text: String) -> Button:
 	var b := Button.new()
-	b.text = "Resume"
+	b.text = text
 	b.custom_minimum_size = Vector2(240, 64)
 	b.add_theme_font_size_override("font_size", 24)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -118,7 +150,7 @@ func _build() -> void:
 		_box(Color(0.19, 0.16, 0.08, 1.0), Color(1, 0.88, 0.55), 3, 8))
 	b.add_theme_stylebox_override("pressed",
 		_box(Color(0.08, 0.09, 0.15, 1.0), Color(1, 0.88, 0.55), 3, 8))
-	v.add_child(b)
+	return b
 
 
 func _box(bg: Color, border: Color, width: int = 2, radius: int = 8) -> StyleBoxFlat:
