@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dphv3elr3ewvj" path="res://start_menu.gd" id="14_w48qg"]
 [ext_resource type="Texture2D" uid="uid://dsh8vp6xmsrk2" path="res://assets/structures/ember_brazier/ember_brazier.png" id="15_82xsv"]
 [ext_resource type="Texture2D" uid="uid://7iokg8pq5u1s" path="res://assets/icon_coin.png" id="15_cegan"]
+[ext_resource type="Texture2D" uid="uid://b5br4qk36usij" path="res://assets/trash.png" id="15_d13ii"]
 [ext_resource type="StyleBox" uid="uid://bgrrflangna58" path="res://btn_normal.tres" id="15_yaehf"]
 [ext_resource type="StyleBox" uid="uid://c3tj7lenvwq16" path="res://btn_pressed.tres" id="16_074og"]
 [ext_resource type="Texture2D" uid="uid://dp1tgqkjtjuug" path="res://assets/structures/rune_mortar/rune_mortar.png" id="16_82xsv"]
@@ -299,7 +300,11 @@ layout_mode = 2
 [node name="RemoveButton" type="Button" parent="UI/BarPanel/BarMargin/Bottom Bar/RemoveArea" unique_id=483120801]
 custom_minimum_size = Vector2(160, 150)
 layout_mode = 2
-text = "TRASH"
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/icon_max_width = 500
+icon = ExtResource("15_d13ii")
+expand_icon = true
 
 [node name="TopBar" type="HBoxContainer" parent="UI" unique_id=1010992875]
 offset_left = 40.0

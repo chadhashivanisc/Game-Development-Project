@@ -58,7 +58,8 @@ func _refresh(_key: String) -> void:
 		buttons[k].disabled = amount <= 0
 
 		if amount <= 0:
-			buttons[k].modulate = Color(0.5, 0.5, 0.5, 0.7)
+			# still readable, so the player can see what exists to buy
+			buttons[k].modulate = Color(0.75, 0.75, 0.8, 1.0)
 		elif k == GameState.selected_key and not GameState.removing:
 			buttons[k].modulate = Color(1.4, 1.4, 1.4)
 		else:
