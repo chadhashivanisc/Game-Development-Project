@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bu6ujqunnuigl"]
+
+[ext_resource type="Script" uid="uid://ds5lhtfiyolhr" path="res://enemy.gd" id="1_avo0c"]
+[ext_resource type="PackedScene" path="res://assets/enemies/ossuary_crawler/ossuary_crawler.tscn" id="2_77y80"]
+
+[node name="enemy" type="Area2D" unique_id=2065744000]
+script = ExtResource("1_avo0c")
+speed = 78.0
+max_health = 110
+gold_reward = 25
+art_scene = ExtResource("2_77y80")
+art_scale = 1.0
+bar_width = 62.0
+attack_damage = 11
+attack_rate = 1.3
+reach = 100.0
+flinch_chance = 0.35
+armour = 2
