@@ -17,7 +17,7 @@ The game implements enemy movement and spacing, the targeting and combat system,
 
 ## How to play
 
-| | |
+| Action | How |
 |---|---|
 | Place a defence | Drag it from the bar at the bottom onto a tile |
 | Remove a defence | Click the trash can, then click the defence |
@@ -56,7 +56,7 @@ The game implements enemy movement and spacing, the targeting and combat system,
 
 - **Godot 4.7**, GDScript
 - 2D, OpenGL compatibility renderer
-- Shaders and GPU particles for the animated background
+- - Custom shaders and CPU particles for the animated background
 - Git with a branch per person, merged through pull requests into `develop`
 
 ## Project structure
@@ -65,17 +65,16 @@ The game implements enemy movement and spacing, the targeting and combat system,
 |---|---|
 | `main.gd` | Game loop: waves, lives, win and lose |
 | `spawner.gd` | Wave composition, spawning, difficulty scaling |
-| `enemy.gd` | Enemy movement, spacing, attacking, armour, death |
+| `enemy.gd` | Movement, spacing, attacking, armour, slow effects, death |
 | `defense.gd` | Targeting, lane restriction, firing |
 | `projectile.gd` | Flight, impact, splash and slow effects |
-| `grid.gd` | Placement grid and drag and drop |
-| `game_state.gd` | Gold, inventory, selection |
-| `Scripts/UI/shop.gd` | Between wave shop |
+| `grid.gd` | Placement grid, drag and drop, removing defences |
+| `game_state.gd` | Gold, inventory, defence catalogue, selection and remove mode |
+| `Scripts/UI/shop.gd` | Between wave shop with randomised offers |
 | `pause.gd`, `end_screen.gd` | Pause, win and lose screens |
 
 ## Team
-
-| | |
+| Member | Contribution |
 |---|---|
 | **Shivani Chadha** | Gameplay programming: enemies, defences, combat, waves, placement grid, difficulty scaling, pause |
 | **Jose Pablo González Ávila** | Shop, inventory and drag and drop placement, remove tool |
