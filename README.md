@@ -24,8 +24,6 @@ The game implements enemy movement and spacing, the targeting and combat system,
 | Buy more | The shop opens after every cleared wave |
 | Pause | Esc, or the button in the top right |
 
-A defence only attacks enemies walking on **its own row**, so all three lanes have to be covered. Armoured enemies absorb a flat amount of every hit, which makes cheap defences almost useless against them.
-
 ## The defences
 
 | Defence | Cost | Role |
@@ -46,8 +44,6 @@ A defence only attacks enemies walking on **its own row**, so all three lanes ha
 | Iron Penitent | Heavily armoured tank |
 | Wraith Stalker | Ignores defences entirely and walks straight through |
 | Ruin Behemoth | The boss, armoured and slow |
-
-Each wave introduces a new type, and every wave multiplies enemy health and damage, so the same enemy is far harder to kill in wave 5 than in wave 1.
 
 ## Running it
 
@@ -93,3 +89,7 @@ A working vertical slice, presented December 2026. The full loop plays start to 
 - The final wave is harder than intended and needs rebalancing
 - No selling or upgrading of placed defences
 - Balance has only been tested by the team
+
+## Assets
+
+Art and audio come from an asset pack included in this repository. See `assets_license.txt` for its terms. This project is coursework and is not distributed commercially.
