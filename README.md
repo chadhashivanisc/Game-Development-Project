@@ -56,7 +56,7 @@ The game implements enemy movement and spacing, the targeting and combat system,
 
 - **Godot 4.7**, GDScript
 - 2D, OpenGL compatibility renderer
-- - Custom shaders and CPU particles for the animated background
+- Custom shaders and CPU particles for the animated background
 - Git with a branch per person, merged through pull requests into `develop`
 
 ## Project structure
