@@ -1,10 +1,7 @@
 extends Label
 
 var caption: Label
-
-
 func _ready() -> void:
-	# fill the whole screen so a big number cannot be clipped
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	offset_left = 0
 	offset_top = 0
@@ -14,11 +11,9 @@ func _ready() -> void:
 	autowrap_mode = TextServer.AUTOWRAP_OFF
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# big, heavy, translucent
 	add_theme_font_size_override("font_size", 220)
 	add_theme_color_override("font_color", Color(1, 0.82, 0.42))
 
-	# a thick dark outline is what makes it read as bold
 	add_theme_constant_override("outline_size", 26)
 	add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.06, 0.9))
 
@@ -30,7 +25,6 @@ func _ready() -> void:
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	# the small spaced word sitting above the number
 	caption = Label.new()
 	caption.text = "W A V E"
 	caption.add_theme_font_size_override("font_size", 48)

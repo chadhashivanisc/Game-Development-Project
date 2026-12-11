@@ -41,8 +41,6 @@ func _toggle() -> void:
 	get_tree().paused = paused
 	_update_visibility()
 
-
-# main.gd listens to these and reloads the scene
 func _on_restart() -> void:
 	set_available(false)
 	restart_pressed.emit()

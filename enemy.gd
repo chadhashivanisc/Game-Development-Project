@@ -13,12 +13,7 @@ extends Area2D
 @export var attack_rate: float = 1.0
 @export var reach: float = 95.0
 @export var flinch_chance: float = 0.5
-
-# a wraith drifts straight past the towers instead of stopping to fight
 @export var ignores_defenses: bool = false
-
-# flat damage soaked up by plate. a brazier hitting for 10 against
-# armour 10 does almost nothing, a mortar hitting for 45 still hurts
 @export var armour: int = 0
 
 var health: int
@@ -63,7 +58,6 @@ func _ready() -> void:
 	add_child(bar)
 	bar.setup(float(max_health), bar_width, _sprite_top(art) - bar_gap)
 
-
 func _play(anim: String) -> void:
 	if spr == null or spr.sprite_frames == null:
 		return
@@ -72,8 +66,6 @@ func _play(anim: String) -> void:
 	if spr.animation != anim:
 		spr.play(anim)
 
-
-# called by a frost hit. the strongest slow in effect wins
 func apply_slow(factor: float, seconds: float) -> void:
 	if dying:
 		return
@@ -94,7 +86,6 @@ func _process(delta: float) -> void:
 
 	z_index = 10
 
-	# frozen things look frozen
 	if spr:
 		spr.modulate = Color(0.6, 0.85, 1.25) if slow_left > 0.0 else Color(1, 1, 1)
 
@@ -137,15 +128,12 @@ func _process(delta: float) -> void:
 			continue
 		var ahead: float = global_position.x - o.global_position.x
 		if ahead > 0.0 and ahead < min_gap:
-			# the closer I am to its back, the harder I brake,
-			# so a gap that starts too small opens up instead of staying shut
 			var ease: float = clamp(ahead / min_gap, 0.0, 1.0)
 			limit = min(limit, their_speed * ease)
 
 	current_speed = limit
 	_play("run")
 	position.x -= limit * delta
-
 
 func _lunge() -> void:
 	busy = true
@@ -171,8 +159,7 @@ func _flinch() -> void:
 func take_damage(amount: int) -> void:
 	if dying:
 		return
-
-	# armour soaks a flat amount, but a hit always does at least 1
+		
 	var real: int = max(1, amount - armour)
 
 	health -= real
@@ -231,7 +218,6 @@ func _sprite_top(art: Node) -> float:
 	top += s.offset.y
 	top = top * s.scale.y + s.position.y
 	return top * art_scale
-
 
 func _find_sprite(node: Node) -> AnimatedSprite2D:
 	if node == null:

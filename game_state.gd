@@ -38,8 +38,6 @@ func info(key: String) -> Dictionary:
 			return d
 	return {}
 
-
-# used when the game restarts, this node is not reloaded with the scene
 @onready var start_gold: int = gold
 var skip_menu: bool = false
 

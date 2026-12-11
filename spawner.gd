@@ -16,8 +16,6 @@ var enemy_scenes := {
 	"boss": preload("res://enemy_boss.tscn"),
 }
 
-# One new enemy type joins every wave.
-# wave 1 thrall, 2 hound, 3 crawler, 4 penitent, 5 wraith and the boss.
 var waves: Array = [
 	[ {"type": "thrall", "count": 2, "gap": 2.2} ],
 
@@ -40,14 +38,12 @@ var waves: Array = [
 	  {"type": "boss",     "count": 1, "gap": 2.0} ],
 ]
 
-# How much tougher the same enemy is in each wave.
-# wave 1 is the plain stats, wave 5 is more than twice as hard to kill.
 var health_scale: Array[float] = [1.0, 1.25, 1.6, 2.1, 2.9]
 var damage_scale: Array[float] = [1.0, 1.1, 1.3, 1.6, 2.0]
 
 var current_wave: int = -1
-var queue: Array = []          # flattened list of scenes still to spawn
-var gaps: Array = []           # matching delay before each one
+var queue: Array = []
+var gaps: Array = []
 var spawning: bool = false
 var wave_active: bool = false
 var spawn_timer: float = 0.0
@@ -104,7 +100,6 @@ func spawn_next() -> void:
 	var scene: PackedScene = queue.pop_front()
 	spawn_timer = gaps.pop_front()
 
-	# don't use the same lane twice in a row
 	var lane := randi() % lane_ys.size()
 	if lane == last_lane and lane_ys.size() > 1:
 		lane = (lane + 1 + (randi() % (lane_ys.size() - 1))) % lane_ys.size()
@@ -112,7 +107,6 @@ func spawn_next() -> void:
 
 	var e := scene.instantiate()
 
-	# Scale regular enemies before _ready. The boss is already tuned for the final wave.
 	if scene != enemy_scenes["boss"]:
 		var hs: float = health_scale[min(current_wave, health_scale.size() - 1)]
 		var ds: float = damage_scale[min(current_wave, damage_scale.size() - 1)]

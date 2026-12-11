@@ -36,8 +36,6 @@ func _ready() -> void:
 	GameState.remove_mode_changed.connect(func(_on): _refresh(GameState.selected_key))
 	_refresh(GameState.selected_key)
 	
-
-
 func _slot_name(key: String) -> String:
 	match key:
 		"tower": return "BrazierSlot"
@@ -58,7 +56,6 @@ func _refresh(_key: String) -> void:
 		buttons[k].disabled = amount <= 0
 
 		if amount <= 0:
-			# still readable, so the player can see what exists to buy
 			buttons[k].modulate = Color(0.75, 0.75, 0.8, 1.0)
 		elif k == GameState.selected_key and not GameState.removing:
 			buttons[k].modulate = Color(1.4, 1.4, 1.4)

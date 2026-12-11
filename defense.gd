@@ -11,15 +11,9 @@ extends Node2D
 @export var max_health: int = 120
 @export var bar_width: float = 50.0
 @export var bar_y: float = -92.0
-
-# A tower only shoots things walking on its own row.
 @export var lane_tolerance: float = 60.0
-
-# frost: 0.5 means the enemy walks at half speed for slow_time seconds
 @export var slow_factor: float = 1.0
 @export var slow_time: float = 0.0
-
-# shrine: hit everything on the row, not just the one in front
 @export var splash_lane: bool = false
 
 var health: int
@@ -98,16 +92,11 @@ func _on_area_entered(area: Area2D) -> void:
 func _on_area_exited(area: Area2D) -> void:
 	targets.erase(area)
 
-
-# enemies come from the right, so anything to my left has already
-# walked past me and I must not turn round and shoot at it
 func _is_shootable(t: Node2D) -> bool:
 	if t.global_position.x < global_position.x:
 		return false
 	return abs(t.global_position.y - global_position.y) <= lane_tolerance
 
-
-# among the ones still in front of me, take the nearest to the castle
 func _pick_target() -> Node2D:
 	var best: Node2D = null
 	for t in targets:
@@ -148,8 +137,6 @@ func fire(t: Node2D) -> void:
 	p.splash_lane = splash_lane
 	p.lane_tolerance = lane_tolerance
 
-
-# used only by towers with no projectile scene
 func _strike(t: Node2D) -> void:
 	t.take_damage(damage)
 	if slow_time > 0.0 and t.has_method("apply_slow"):

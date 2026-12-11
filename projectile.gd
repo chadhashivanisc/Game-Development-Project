@@ -7,7 +7,6 @@ extends Node2D
 var damage: int = 10
 var target: Node2D = null
 
-# handed over by the tower that fired this
 var slow_factor: float = 1.0
 var slow_time: float = 0.0
 var splash_lane: bool = false
@@ -36,7 +35,6 @@ func _process(delta: float) -> void:
 func hit() -> void:
 	if is_instance_valid(target):
 		if splash_lane:
-			# everything walking on the same row takes it
 			var row: float = target.global_position.y
 			for e in get_tree().get_nodes_in_group("enemies"):
 				if not is_instance_valid(e):

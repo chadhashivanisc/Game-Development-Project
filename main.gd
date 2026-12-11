@@ -21,15 +21,12 @@ func _ready() -> void:
 	Pause.restart_pressed.connect(_restart.bind(true))
 	Pause.menu_pressed.connect(_restart.bind(false))
 
-	# "Play again" reloads the scene and jumps straight into wave 1
 	if GameState.skip_menu:
 		GameState.skip_menu = false
 		start_menu.visible = false
 		_begin()
 	else:
 		Music.play_menu()
-
-
 
 func _begin() -> void:
 	Pause.set_available(true)
@@ -54,7 +51,6 @@ func _next_wave() -> void:
 func _on_wave_cleared(wave_number: int) -> void:
 	if finished:
 		return
-	# later waves pay more so you can keep up with them
 	GameState.add_gold(60 + 20 * wave_number)
 	print("Wave ", wave_number, " cleared")
 
@@ -80,7 +76,6 @@ func _on_game_over() -> void:
 
 
 func _end_game(won: bool) -> void:
-	# freezes enemies, towers and the spawner, only the end screen keeps running
 	Pause.set_available(false)
 	get_tree().paused = true
 	Music.fade_out()
